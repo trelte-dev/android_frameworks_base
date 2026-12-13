@@ -252,7 +252,7 @@ public class SurfaceUtils {
         // Append packages from lineage-sdk resources
         Resources res = ActivityThread.currentApplication().getResources();
         packageList.addAll(Arrays.asList(res.getStringArray(
-                org.lineageos.platform.internal.R.array.config_cameraHFRPrivAppList)));
+                com.android.internal.R.array.config_cameraHFRPrivAppList)));
 
         return packageList.contains(packageName);
     }

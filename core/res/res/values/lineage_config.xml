@@ -20,4 +20,9 @@
     <bool name="config_fpCancelIfNotIdle">false</bool>
     <!-- Whether to allow process with media UID to access CameraServiceProxy -->
     <bool name="config_allowMediaUidForCameraServiceProxy">false</bool>
+
+    <!-- Camera: lists used by the restored HALv1 Camera API -->
+    <string-array name="config_cameraAuxPackageAllowList" translatable="false" />
+    <string-array name="config_cameraAuxPackageExcludeList" translatable="false" />
+    <string-array name="config_cameraHFRPrivAppList" translatable="false" />
 </resources>

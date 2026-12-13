@@ -300,9 +300,9 @@ public class Camera {
         // Append packages from lineage-sdk resources
         Resources res = ActivityThread.currentApplication().getResources();
         packageList.addAll(Arrays.asList(res.getStringArray(
-                org.lineageos.platform.internal.R.array.config_cameraAuxPackageAllowList)));
+                com.android.internal.R.array.config_cameraAuxPackageAllowList)));
         packageExcludelist.addAll(Arrays.asList(res.getStringArray(
-                org.lineageos.platform.internal.R.array.config_cameraAuxPackageExcludeList)));
+                com.android.internal.R.array.config_cameraAuxPackageExcludeList)));
 
         return (packageList.isEmpty() || packageList.contains(packageName)) &&
                 !packageExcludelist.contains(packageName);
@@ -1714,7 +1714,7 @@ public class Camera {
         }
 
         @Override
-        public void opChanged(int op, int uid, String packageName) {
+        public void opChanged(int op, int uid, String packageName, String persistentDeviceId) {
             if (op == AppOpsManager.OP_PLAY_AUDIO) {
                 final Camera camera = mWeakCamera.get();
                 if (camera != null) {
