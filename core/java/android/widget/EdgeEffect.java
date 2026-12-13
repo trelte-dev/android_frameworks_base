@@ -245,10 +245,7 @@ public class EdgeEffect {
                 attrs, com.android.internal.R.styleable.EdgeEffect);
         final int themeColor = a.getColor(
                 com.android.internal.R.styleable.EdgeEffect_colorEdgeEffect, 0xff666666);
-        // mEdgeEffectType = TYPE_GLOW
-        // Glow effect has an issue in settings app:
-        // After edge effect the buttons don't work until content scrolled, therefore use NONE
-        mEdgeEffectType = TYPE_NONE;
+        mEdgeEffectType = Compatibility.isChangeEnabled(USE_STRETCH_EDGE_EFFECT_BY_DEFAULT) ? TYPE_STRETCH : TYPE_GLOW;
         a.recycle();
 
         mPaint.setAntiAlias(true);
