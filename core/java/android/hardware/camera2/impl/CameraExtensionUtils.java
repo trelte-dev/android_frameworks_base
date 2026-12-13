@@ -21,7 +21,6 @@ import android.annotation.Nullable;
 import android.graphics.ImageFormat;
 import android.graphics.PixelFormat;
 import android.hardware.HardwareBuffer;
-import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraExtensionCharacteristics;
 import android.hardware.camera2.params.OutputConfiguration;
 import android.hardware.camera2.params.StreamConfigurationMap;
@@ -35,7 +34,6 @@ import android.view.Surface;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 
@@ -47,8 +45,7 @@ public final class CameraExtensionUtils {
 
     public static final int[] SUPPORTED_CAPTURE_OUTPUT_FORMATS = {
             CameraExtensionCharacteristics.PROCESSING_INPUT_FORMAT,
-            ImageFormat.JPEG,
-            ImageFormat.JPEG_R
+            ImageFormat.JPEG
     };
 
     public static class SurfaceInfo {
@@ -92,10 +89,6 @@ public final class CameraExtensionUtils {
         if ((nativeFormat == StreamConfigurationMap.HAL_PIXEL_FORMAT_BLOB) &&
                 (dataspace == StreamConfigurationMap.HAL_DATASPACE_V0_JFIF)) {
             surfaceInfo.mFormat = ImageFormat.JPEG;
-            return surfaceInfo;
-        } else if ((nativeFormat == StreamConfigurationMap.HAL_PIXEL_FORMAT_BLOB)
-                && (dataspace == StreamConfigurationMap.HAL_DATASPACE_JPEG_R)) {
-            surfaceInfo.mFormat = ImageFormat.JPEG_R;
             return surfaceInfo;
         }
 
@@ -175,14 +168,5 @@ public final class CameraExtensionUtils {
         }
 
         return null;
-    }
-
-    public static Map<String, CameraMetadataNative> getCharacteristicsMapNative(
-            Map<String, CameraCharacteristics> charsMap) {
-        HashMap<String, CameraMetadataNative> ret = new HashMap<>();
-        for (Map.Entry<String, CameraCharacteristics> entry : charsMap.entrySet()) {
-            ret.put(entry.getKey(), entry.getValue().getNativeMetadata());
-        }
-        return ret;
     }
 }

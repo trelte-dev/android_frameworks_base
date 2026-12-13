@@ -165,7 +165,7 @@ public final class OutputConfiguration implements Parcelable {
      * device runs in fixed frame rate. The timestamp is roughly in the same time base as
      * {@link android.os.SystemClock#uptimeMillis}.</li>
      * <li> For an output surface of MediaRecorder, MediaCodec, or ImageReader with {@link
-     * android.hardware.HardwareBuffer#USAGE_VIDEO_ENCODE} usage flag, the timestamp base is
+     * android.hardware.HardwareBuffer#USAGE_VIDEO_ENCODE} usge flag, the timestamp base is
      * {@link #TIMESTAMP_BASE_MONOTONIC}, which is roughly the same time base as
      * {@link android.os.SystemClock#uptimeMillis}.</li>
      * <li> For all other cases, the timestamp base is {@link #TIMESTAMP_BASE_SENSOR}, the same
@@ -191,9 +191,7 @@ public final class OutputConfiguration implements Parcelable {
      *
      * <p>The timestamps of the output images are in the time base as specified by {@link
      * CameraCharacteristics#SENSOR_INFO_TIMESTAMP_SOURCE}. The application can look up the
-     * corresponding result metadata by matching the timestamp with a {@link
-     * CameraCaptureSession.CaptureCallback#onCaptureStarted}, or with a {@link
-     * CameraCaptureSession.CaptureCallback#onReadoutStarted} if readout timestamp is used.</p>
+     * corresponding result metadata for a particular output image using this timestamp.</p>
      */
     public static final int TIMESTAMP_BASE_SENSOR = 1;
 
@@ -206,8 +204,7 @@ public final class OutputConfiguration implements Parcelable {
      *
      * <p>If the camera device's {@link CameraCharacteristics#SENSOR_INFO_TIMESTAMP_SOURCE} is
      * REALTIME, timestamps with this time base cannot directly match the timestamps in
-     * {@link CameraCaptureSession.CaptureCallback#onCaptureStarted}, {@link
-     * CameraCaptureSession.CaptureCallback#onReadoutStarted}, or the sensor timestamps in
+     * {@link CameraCaptureSession.CaptureCallback#onCaptureStarted} or the sensor timestamps in
      * {@link android.hardware.camera2.CaptureResult}.</p>
      */
     public static final int TIMESTAMP_BASE_MONOTONIC = 2;
@@ -221,8 +218,7 @@ public final class OutputConfiguration implements Parcelable {
      *
      * <p>If the camera device's {@link CameraCharacteristics#SENSOR_INFO_TIMESTAMP_SOURCE} is
      * UNKNOWN, timestamps with this time base cannot directly match the timestamps in
-     * {@link CameraCaptureSession.CaptureCallback#onCaptureStarted}, {@link
-     * CameraCaptureSession.CaptureCallback#onReadoutStarted}, or the sensor timestamps in
+     * {@link CameraCaptureSession.CaptureCallback#onCaptureStarted} or the sensor timestamps in
      * {@link android.hardware.camera2.CaptureResult}.</p>
      *
      * <p>If using a REALTIME timestamp base on a device that supports only
@@ -247,21 +243,11 @@ public final class OutputConfiguration implements Parcelable {
      * displayed right away.</p>
      *
      * <p>Timestamps with this time base cannot directly match the timestamps in
-     * {@link CameraCaptureSession.CaptureCallback#onCaptureStarted}, {@link
-     * CameraCaptureSession.CaptureCallback#onReadoutStarted}, or the sensor timestamps in
+     * {@link CameraCaptureSession.CaptureCallback#onCaptureStarted} or the sensor timestamps in
      * {@link android.hardware.camera2.CaptureResult}. This timestamp base shouldn't be used if the
      * timestamp needs to be used for audio-video synchronization.</p>
      */
     public static final int TIMESTAMP_BASE_CHOREOGRAPHER_SYNCED = 4;
-
-    /**
-     * Timestamp is the start of readout in the same time domain as TIMESTAMP_BASE_SENSOR.
-     *
-     * <p>NOTE: do not use! Use setReadoutTimestampEnabled instead.</p>
-     *
-     * @hide
-     */
-    public static final int TIMESTAMP_BASE_READOUT_SENSOR = 5;
 
     /** @hide */
     @Retention(RetentionPolicy.SOURCE)
@@ -270,8 +256,7 @@ public final class OutputConfiguration implements Parcelable {
          TIMESTAMP_BASE_SENSOR,
          TIMESTAMP_BASE_MONOTONIC,
          TIMESTAMP_BASE_REALTIME,
-         TIMESTAMP_BASE_CHOREOGRAPHER_SYNCED,
-         TIMESTAMP_BASE_READOUT_SENSOR})
+         TIMESTAMP_BASE_CHOREOGRAPHER_SYNCED})
     public @interface TimestampBase {};
 
     /** @hide */
@@ -574,8 +559,6 @@ public final class OutputConfiguration implements Parcelable {
         mStreamUseCase = CameraMetadata.SCALER_AVAILABLE_STREAM_USE_CASES_DEFAULT;
         mTimestampBase = TIMESTAMP_BASE_DEFAULT;
         mMirrorMode = MIRROR_MODE_AUTO;
-        mReadoutTimestampEnabled = false;
-        mIsReadoutSensorTimestampBase = false;
     }
 
     /**
@@ -654,7 +637,7 @@ public final class OutputConfiguration implements Parcelable {
             mSurfaceType = SURFACE_TYPE_SURFACE_TEXTURE;
         } else {
             mSurfaceType = SURFACE_TYPE_UNKNOWN;
-            throw new IllegalArgumentException("Unknown surface source class type");
+            throw new IllegalArgumentException("Unknow surface source class type");
         }
 
         if (surfaceSize.getWidth() == 0 || surfaceSize.getHeight() == 0) {
@@ -676,8 +659,6 @@ public final class OutputConfiguration implements Parcelable {
         mDynamicRangeProfile = DynamicRangeProfiles.STANDARD;
         mColorSpace = ColorSpaceProfiles.UNSPECIFIED;
         mStreamUseCase = CameraMetadata.SCALER_AVAILABLE_STREAM_USE_CASES_DEFAULT;
-        mReadoutTimestampEnabled = false;
-        mIsReadoutSensorTimestampBase = false;
     }
 
     /**
@@ -715,7 +696,7 @@ public final class OutputConfiguration implements Parcelable {
      * The supported surfaces for sharing must be of type SurfaceTexture, SurfaceView,
      * MediaRecorder, MediaCodec, or implementation defined ImageReader.</p>
      *
-     * <p>This function must not be called from OutputConfigurations created by {@link
+     * <p>This function must not be called from OuptutConfigurations created by {@link
      * #createInstancesForMultiResolutionOutput}.</p>
      *
      * @throws IllegalStateException If this OutputConfiguration is created via {@link
@@ -934,7 +915,7 @@ public final class OutputConfiguration implements Parcelable {
      *
      * <p> Surfaces added via calls to {@link #addSurface} can also be removed from the
      *  OutputConfiguration. The only notable exception is the surface associated with
-     *  the OutputConfiguration see {@link #getSurface} which was passed as part of the constructor
+     *  the OutputConfigration see {@link #getSurface} which was passed as part of the constructor
      *  or was added first in the deferred case
      *  {@link OutputConfiguration#OutputConfiguration(Size, Class)}.</p>
      *
@@ -962,7 +943,7 @@ public final class OutputConfiguration implements Parcelable {
      * for scenarios where the immediate consumer target isn't sufficient to indicate the stream's
      * usage.</p>
      *
-     * <p>The main difference between stream use case and capture intent is that the former
+     * <p>The main difference beteween stream use case and capture intent is that the former
      * enables the camera device to optimize camera hardware and software pipelines based on user
      * scenarios for each stream, whereas the latter is mainly a hint to camera to decide
      * optimal 3A strategy that's applicable to the whole session. The camera device carries out
@@ -1043,19 +1024,11 @@ public final class OutputConfiguration implements Parcelable {
     public void setTimestampBase(@TimestampBase int timestampBase) {
         // Verify that the value is in range
         if (timestampBase < TIMESTAMP_BASE_DEFAULT ||
-                timestampBase > TIMESTAMP_BASE_READOUT_SENSOR) {
+                timestampBase > TIMESTAMP_BASE_CHOREOGRAPHER_SYNCED) {
             throw new IllegalArgumentException("Not a valid timestamp base value " +
                     timestampBase);
         }
-
-        if (timestampBase == TIMESTAMP_BASE_READOUT_SENSOR) {
-            mTimestampBase = TIMESTAMP_BASE_SENSOR;
-            mReadoutTimestampEnabled = true;
-            mIsReadoutSensorTimestampBase = true;
-        } else {
-            mTimestampBase = timestampBase;
-            mIsReadoutSensorTimestampBase = false;
-        }
+        mTimestampBase = timestampBase;
     }
 
     /**
@@ -1067,11 +1040,7 @@ public final class OutputConfiguration implements Parcelable {
      * @return The currently set timestamp base
      */
     public @TimestampBase int getTimestampBase() {
-        if (mIsReadoutSensorTimestampBase) {
-            return TIMESTAMP_BASE_READOUT_SENSOR;
-        } else {
-            return mTimestampBase;
-        }
+        return mTimestampBase;
     }
 
     /**
@@ -1111,39 +1080,6 @@ public final class OutputConfiguration implements Parcelable {
     }
 
     /**
-     * Use the camera sensor's readout time for the image timestamp.
-     *
-     * <p>The start of the camera sensor readout after exposure. For a rolling shutter camera
-     * sensor, the timestamp is typically equal to {@code (the start of exposure time) +
-     * (exposure time) + (certain fixed offset)}. The fixed offset can vary per session, depending
-     * on the underlying sensor configuration. The benefit of using readout time is that when
-     * camera runs in a fixed frame rate, the timestamp intervals between frames are constant.</p>
-     *
-     * <p>Readout timestamp is supported only if {@link
-     * CameraCharacteristics#SENSOR_READOUT_TIMESTAMP} is
-     * {@link CameraMetadata#SENSOR_READOUT_TIMESTAMP_HARDWARE}.</p>
-     *
-     * <p>As long as readout timestamp is supported, if the timestamp base is
-     * {@link #TIMESTAMP_BASE_CHOREOGRAPHER_SYNCED}, or if the timestamp base is DEFAULT for a
-     * SurfaceView output, the image timestamps for the output are always readout time regardless
-     * of whether this function is called.</p>
-     *
-     * @param on The output image timestamp is the start of exposure time if false, and
-     *           the start of readout time if true.
-     */
-    public void setReadoutTimestampEnabled(boolean on) {
-        mReadoutTimestampEnabled = on;
-    }
-
-    /** Whether readout timestamp is used for this OutputConfiguration.
-     *
-     * @see #setReadoutTimestampEnabled
-     */
-    public boolean isReadoutTimestampEnabled() {
-        return mReadoutTimestampEnabled;
-    }
-
-    /**
      * Create a new {@link OutputConfiguration} instance with another {@link OutputConfiguration}
      * instance.
      *
@@ -1174,7 +1110,6 @@ public final class OutputConfiguration implements Parcelable {
         this.mStreamUseCase = other.mStreamUseCase;
         this.mTimestampBase = other.mTimestampBase;
         this.mMirrorMode = other.mMirrorMode;
-        this.mReadoutTimestampEnabled = other.mReadoutTimestampEnabled;
     }
 
     /**
@@ -1202,7 +1137,6 @@ public final class OutputConfiguration implements Parcelable {
 
         int timestampBase = source.readInt();
         int mirrorMode = source.readInt();
-        boolean readoutTimestampEnabled = source.readInt() == 1;
 
         mSurfaceGroupId = surfaceSetId;
         mRotation = rotation;
@@ -1231,7 +1165,6 @@ public final class OutputConfiguration implements Parcelable {
         mStreamUseCase = streamUseCase;
         mTimestampBase = timestampBase;
         mMirrorMode = mirrorMode;
-        mReadoutTimestampEnabled = readoutTimestampEnabled;
     }
 
     /**
@@ -1352,7 +1285,6 @@ public final class OutputConfiguration implements Parcelable {
         dest.writeLong(mStreamUseCase);
         dest.writeInt(mTimestampBase);
         dest.writeInt(mMirrorMode);
-        dest.writeInt(mReadoutTimestampEnabled ? 1 : 0);
     }
 
     /**
@@ -1379,14 +1311,14 @@ public final class OutputConfiguration implements Parcelable {
                     mSurfaceType != other.mSurfaceType ||
                     mIsDeferredConfig != other.mIsDeferredConfig ||
                     mIsShared != other.mIsShared ||
+                    mConfiguredFormat != other.mConfiguredFormat ||
                     mConfiguredDataspace != other.mConfiguredDataspace ||
                     mConfiguredGenerationId != other.mConfiguredGenerationId ||
                     !Objects.equals(mPhysicalCameraId, other.mPhysicalCameraId) ||
                     mIsMultiResolution != other.mIsMultiResolution ||
                     mStreamUseCase != other.mStreamUseCase ||
                     mTimestampBase != other.mTimestampBase ||
-                    mMirrorMode != other.mMirrorMode ||
-                    mReadoutTimestampEnabled != other.mReadoutTimestampEnabled)
+                    mMirrorMode != other.mMirrorMode)
                 return false;
             if (mSensorPixelModesUsed.size() != other.mSensorPixelModesUsed.size()) {
                 return false;
@@ -1402,7 +1334,6 @@ public final class OutputConfiguration implements Parcelable {
                 if (mSurfaces.get(i) != other.mSurfaces.get(i))
                     return false;
             }
-            if (!mIsDeferredConfig && mSurfaces.size() != other.mSurfaces.size()) return false;
             if (mDynamicRangeProfile != other.mDynamicRangeProfile) {
                 return false;
             }
@@ -1420,9 +1351,9 @@ public final class OutputConfiguration implements Parcelable {
      */
     @Override
     public int hashCode() {
-        // Need ensure that the hashcode remains unchanged after adding a deferred surface.
-        // Otherwise the deferred output configuration will be lost in the camera stream map
-        // after the deferred surface is set.
+        // Need ensure that the hashcode remains unchanged after adding a deferred surface. Otherwise
+        // the deferred output configuration will be lost in the camera streammap after the deferred
+        // surface is set.
         if (mIsDeferredConfig) {
             return HashCodeHelpers.hashCode(
                     mRotation, mConfiguredSize.hashCode(), mConfiguredFormat, mConfiguredDataspace,
@@ -1430,7 +1361,7 @@ public final class OutputConfiguration implements Parcelable {
                     mPhysicalCameraId == null ? 0 : mPhysicalCameraId.hashCode(),
                     mIsMultiResolution ? 1 : 0, mSensorPixelModesUsed.hashCode(),
                     mDynamicRangeProfile, mColorSpace, mStreamUseCase,
-                    mTimestampBase, mMirrorMode, mReadoutTimestampEnabled ? 1 : 0);
+                    mTimestampBase, mMirrorMode);
         }
 
         return HashCodeHelpers.hashCode(
@@ -1440,13 +1371,13 @@ public final class OutputConfiguration implements Parcelable {
                 mPhysicalCameraId == null ? 0 : mPhysicalCameraId.hashCode(),
                 mIsMultiResolution ? 1 : 0, mSensorPixelModesUsed.hashCode(),
                 mDynamicRangeProfile, mColorSpace, mStreamUseCase, mTimestampBase,
-                mMirrorMode, mReadoutTimestampEnabled ? 1 : 0);
+                mMirrorMode);
     }
 
     private static final String TAG = "OutputConfiguration";
 
     // A surfaceGroupId counter used for MultiResolutionImageReader. Its value is
-    // incremented every time {@link createInstancesForMultiResolutionOutput} is called.
+    // incremented everytime {@link createInstancesForMultiResolutionOutput} is called.
     private static int MULTI_RESOLUTION_GROUP_ID_COUNTER = 0;
 
     private ArrayList<Surface> mSurfaces;
@@ -1482,8 +1413,4 @@ public final class OutputConfiguration implements Parcelable {
     private int mTimestampBase;
     // Mirroring mode
     private int mMirrorMode;
-    // readout timestamp
-    private boolean mReadoutTimestampEnabled;
-    // Whether the timestamp base is set to READOUT_SENSOR
-    private boolean mIsReadoutSensorTimestampBase;
 }

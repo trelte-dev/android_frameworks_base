@@ -16,12 +16,9 @@
 
 package android.hardware.camera2;
 
-import android.annotation.CallbackExecutor;
-import android.annotation.FlaggedApi;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
-import android.annotation.RequiresPermission;
 import android.annotation.SystemApi;
 import android.hardware.camera2.params.ExtensionSessionConfiguration;
 import android.hardware.camera2.params.InputConfiguration;
@@ -31,13 +28,10 @@ import android.hardware.camera2.params.StreamConfigurationMap;
 import android.os.Handler;
 import android.view.Surface;
 
-import com.android.internal.camera.flags.Flags;
-
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.Executor;
 
 /**
  * <p>The CameraDevice class is a representation of a single camera connected to an
@@ -147,7 +141,7 @@ public abstract class CameraDevice implements AutoCloseable {
      * parameters. All automatic control is disabled (auto-exposure, auto-white
      * balance, auto-focus), and post-processing parameters are set to preview
      * quality. The manual capture parameters (exposure, sensitivity, and so on)
-     * are set to reasonable defaults, but should be overridden by the
+     * are set to reasonable defaults, but should be overriden by the
      * application depending on the intended use case.
      * This template is guaranteed to be supported on camera devices that support the
      * {@link CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR MANUAL_SENSOR}
@@ -683,7 +677,7 @@ public abstract class CameraDevice implements AutoCloseable {
      * <tr><th>Type</th><th id="rb">Max size</th><th>Type</th><th id="rb">Max size</th><th>Type</th><th id="rb">Max size</th> </tr>
      * <tr> <td>{@code PRIV}</td><td id="rb">{@code PREVIEW}</td> <td>{@code PRIV}</td><td id="rb">{@code MAXIMUM}</td> <td colspan="2" id="rb"></td> <td>Maximum-resolution GPU processing with preview.</td> </tr>
      * <tr> <td>{@code PRIV}</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td colspan="2" id="rb"></td> <td>Maximum-resolution in-app processing with preview.</td> </tr>
-     * <tr> <td>{@code YUV }</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td colspan="2" id="rb"></td> <td>Maximum-resolution two-input in-app processing.</td> </tr>
+     * <tr> <td>{@code YUV }</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td colspan="2" id="rb"></td> <td>Maximum-resolution two-input in-app processsing.</td> </tr>
      * <tr> <td>{@code PRIV}</td><td id="rb">{@code PREVIEW}</td> <td>{@code PRIV}</td><td id="rb">{@code PREVIEW}</td> <td>{@code JPEG}</td><td id="rb">{@code MAXIMUM}</td> <td>Video recording with maximum-size video snapshot</td> </tr>
      * <tr> <td>{@code YUV }</td><td id="rb">{@code 640x480}</td> <td>{@code PRIV}</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td>Standard video recording plus maximum-resolution in-app processing.</td> </tr>
      * <tr> <td>{@code YUV }</td><td id="rb">{@code 640x480}</td> <td>{@code YUV }</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td>Preview plus two-input maximum-resolution in-app processing.</td> </tr>
@@ -727,7 +721,7 @@ public abstract class CameraDevice implements AutoCloseable {
      * <tr><th>Type</th><th id="rb">Max size</th><th>Type</th><th id="rb">Max size</th> </tr>
      * <tr> <td>{@code PRIV}</td><td id="rb">{@code PREVIEW}</td> <td>{@code PRIV}</td><td id="rb">{@code MAXIMUM}</td> <td>Maximum-resolution GPU processing with preview.</td> </tr>
      * <tr> <td>{@code PRIV}</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td>Maximum-resolution in-app processing with preview.</td> </tr>
-     * <tr> <td>{@code YUV }</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td>Maximum-resolution two-input in-app processing.</td> </tr>
+     * <tr> <td>{@code YUV }</td><td id="rb">{@code PREVIEW}</td> <td>{@code YUV }</td><td id="rb">{@code MAXIMUM}</td> <td>Maximum-resolution two-input in-app processsing.</td> </tr>
      * </table><br>
      * </p>
      *
@@ -900,7 +894,7 @@ public abstract class CameraDevice implements AutoCloseable {
      * supported sizes.
      * Camera clients that register a Jpeg/R output within a stream combination that doesn't fit
      * in the mandatory stream table above can call
-     * {@link #isSessionConfigurationSupported} to ensure that this particular
+     * {@link CameraDevice#isSessionConfigurationSupported} to ensure that this particular
      * configuration is supported.</p>
      *
      * <h5>STREAM_USE_CASE capability additional guaranteed configurations</h5>
@@ -973,8 +967,8 @@ public abstract class CameraDevice implements AutoCloseable {
      *
      * <p>Since the capabilities of camera devices vary greatly, a given camera device may support
      * target combinations with sizes outside of these guarantees, but this can only be tested for
-     * by calling {@link #isSessionConfigurationSupported} or attempting
-     * to create a session with such targets.</p>
+     * by calling {@link #isSessionConfigurationSupported} or attempting to create a session with
+     * such targets.</p>
      *
      * <p>Exception on 176x144 (QCIF) resolution:
      * Camera devices usually have a fixed capability for downscaling from larger resolution to
@@ -1166,7 +1160,7 @@ public abstract class CameraDevice implements AutoCloseable {
      * <tr><th colspan="13">Additional guaranteed combinations for ULTRA_HIGH_RESOLUTION sensors (YUV / PRIV inputs are guaranteed only if YUV / PRIVATE reprocessing are supported)</th></tr>
      * <tr> <th colspan="3" id="rb">Input</th> <th colspan="3" id="rb">Target 1</th> <th colspan="3" id="rb">Target 2</th>  <th colspan="3" id="rb">Target 3</th> <th rowspan="2">Sample use case(s)</th> </tr>
      * <tr> <th>Type</th><th id="rb"> SC Map</th><th id="rb">Max size</th><th>Type</th><th id="rb"> SC Map</th><th id="rb">Max size</th> <th>Type</th><th id="rb"> SC Map</th><th id="rb">Max size</th> <th>Type</th><th id="rb"> SC Map</th><th id="rb">Max size</th></tr>
-     * <tr> <td>{@code RAW}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td><td>{@code RAW}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td><td id="rb">{@code PRIV / YUV}</td><td id="rb">{@code DEFAULT}</td><td id="rb">{@code PREVIEW}</td><td colspan="3" id="rb"></td> <td>RAW remosaic reprocessing with separate preview</td> </tr>
+     * <tr> <td>{@code RAW}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td><td>{@code RAW}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td><td id="rb">{@code PRIV / YUV}</td><td id="rb">{@code DEFAULT}</td><td id="rb">{@code PREVIEW}</td><td colspan="3" id="rb"></td> <td>RAW remosaic reprocessing with seperate preview</td> </tr>
      * <tr> <td>{@code RAW}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td><td>{@code RAW}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td><td id="rb">{@code PRIV / YUV}</td><td id="rb">{@code DEFAULT}</td><td id="rb">{@code PREVIEW}</td><td id="rb">{@code JPEG / YUV}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td> <td>Ultra high res RAW -> JPEG / YUV with seperate preview</td> </tr>
      * <tr> <td>{@code YUV / PRIV}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td> <td>{@code YUV / PRIV}</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td><td id="rb">{@code YUV / PRIV}</td><td id="rb">{@code DEFAULT}</td><td id="rb">{@code PREVIEW}</td><td id="rb">{@code JPEG }</td><td id="rb">{@code MAX_RES}</td><td id="rb">{@code MAX}</td> <td> Ultra high res PRIV / YUV -> YUV / JPEG reprocessing with seperate preview</td> </tr>
      * </table><br>
@@ -1289,7 +1283,7 @@ public abstract class CameraDevice implements AutoCloseable {
      * settings by calling {@link CaptureRequest.Builder#setPhysicalCameraKey}.</p>
      *
      * <p>Individual physical camera settings will only be honored for camera session
-     * that was initialized with corresponding physical camera id output configuration
+     * that was initialiazed with corresponding physical camera id output configuration
      * {@link OutputConfiguration#setPhysicalCameraId} and the same output targets are
      * also attached in the request by {@link CaptureRequest.Builder#addTarget}.</p>
      *
@@ -1398,12 +1392,8 @@ public abstract class CameraDevice implements AutoCloseable {
      * {@link android.hardware.camera2.params.MandatoryStreamCombination} are better suited for this
      * purpose.</p>
      *
-     * <p><b>NOTE:</b>
-     * For apps targeting {@link android.os.Build.VERSION_CODES#VANILLA_ICE_CREAM} and above,
-     * this method will ensure session parameters set through calls to
-     * {@link SessionConfiguration#setSessionParameters} are also supported if the Camera Device
-     * supports it. For apps targeting {@link android.os.Build.VERSION_CODES#UPSIDE_DOWN_CAKE} and
-     * below, session parameters will be ignored.</p>
+     * <p>Note that session parameters will be ignored and calls to
+     * {@link SessionConfiguration#setSessionParameters} are not required.</p>
      *
      * @return {@code true} if the given session configuration is supported by the camera device
      *         {@code false} otherwise.
@@ -1413,7 +1403,6 @@ public abstract class CameraDevice implements AutoCloseable {
      * @throws CameraAccessException if the camera device is no longer connected or has
      *                               encountered a fatal error
      * @throws IllegalStateException if the camera device has been closed
-     *
      */
     public boolean isSessionConfigurationSupported(
             @NonNull SessionConfiguration sessionConfig) throws CameraAccessException {
@@ -1601,182 +1590,6 @@ public abstract class CameraDevice implements AutoCloseable {
          */
         public abstract void onError(@NonNull CameraDevice camera,
                 @ErrorCode int error); // Must implement
-    }
-
-    /**
-     * CameraDeviceSetup is a limited representation of {@link CameraDevice} that can be used to
-     * query device specific information which would otherwise need a CameraDevice instance.
-     * This class can be constructed without calling {@link CameraManager#openCamera} and paying
-     * the latency cost of CameraDevice creation. Use {@link CameraManager#getCameraDeviceSetup}
-     * to get an instance of this class.
-     *
-     * <p>Can only be instantiated for camera devices for which
-     * {@link CameraManager#isCameraDeviceSetupSupported} returns true.</p>
-     *
-     * @see CameraManager#isCameraDeviceSetupSupported(String)
-     * @see CameraManager#getCameraDeviceSetup(String)
-     */
-    @FlaggedApi(Flags.FLAG_CAMERA_DEVICE_SETUP)
-    public abstract static class CameraDeviceSetup {
-        /**
-         * Create a {@link CaptureRequest.Builder} for new capture requests,
-         * initialized with a template for target use case.
-         *
-         * <p>The settings are chosen to be the best options for the specific camera device,
-         * so it is not recommended to reuse the same request for a different camera device;
-         * create a builder specific for that device and template and override the
-         * settings as desired, instead.</p>
-         *
-         * <p>Supported if {@link CameraCharacteristics#INFO_SESSION_CONFIGURATION_QUERY_VERSION}
-         * is at least {@link android.os.Build.VERSION_CODES#VANILLA_ICE_CREAM}. If less or equal to
-         * {@link android.os.Build.VERSION_CODES#UPSIDE_DOWN_CAKE}, this function throws an
-         * {@link UnsupportedOperationException}.</p>
-         *
-         * @param templateType An enumeration selecting the use case for this request. Not all
-         *                     template types are supported on every device. See the documentation
-         *                     for each template type for details.
-         *
-         * @return a builder for a capture request, initialized with default settings for that
-         * template, and no output streams
-         *
-         * @throws CameraAccessException if the querying the camera device failed or there has been
-         * a fatal error
-         * @throws IllegalArgumentException if the templateType is not supported by this device
-         */
-        @NonNull
-        @FlaggedApi(Flags.FLAG_CAMERA_DEVICE_SETUP)
-        public abstract CaptureRequest.Builder createCaptureRequest(
-                @RequestTemplate int templateType) throws CameraAccessException;
-
-        /**
-         * Checks whether a particular {@link SessionConfiguration} is supported by the camera
-         * device.
-         *
-         * <p>This method performs a runtime check of a given {@link SessionConfiguration}. The
-         * result confirms whether or not the {@code SessionConfiguration}, <b>including the
-         * parameters specified via {@link SessionConfiguration#setSessionParameters}</b>, can
-         * be used to create a camera capture session using
-         * {@link CameraDevice#createCaptureSession(SessionConfiguration)}.</p>
-         *
-         * <p>This method is supported if the
-         * {@link CameraCharacteristics#INFO_SESSION_CONFIGURATION_QUERY_VERSION}
-         * is at least {@link android.os.Build.VERSION_CODES#VANILLA_ICE_CREAM}. If less or equal
-         * to {@link android.os.Build.VERSION_CODES#UPSIDE_DOWN_CAKE}, this function throws
-         * {@link UnsupportedOperationException}.</p>
-         *
-         * <p>Although this method is much faster than creating a new capture session, it can still
-         * take a few milliseconds per call. Applications should therefore not use this method to
-         * explore the entire space of supported session combinations.</p>
-         *
-         * <p>Instead, applications should use this method to query whether combinations of
-         * certain features are supported. {@link
-         * CameraCharacteristics#INFO_SESSION_CONFIGURATION_QUERY_VERSION} provides the list of
-         * feature combinations the camera device will reliably report.</p>
-         *
-         * <p><b>IMPORTANT:</b></p>
-         * <ul>
-         * <li>If a feature support can be queried via
-         * {@link CameraCharacteristics#SCALER_MANDATORY_STREAM_COMBINATIONS} or
-         * {@link CameraCharacteristics#SCALER_STREAM_CONFIGURATION_MAP}, applications should
-         * directly use it rather than calling this function as: (1) using
-         * {@code CameraCharacteristics} is more efficient, and (2) calling this function with on
-         * non-supported devices will throw a {@link UnsupportedOperationException}.
-         *
-         * <li>To minimize latency of {@link SessionConfiguration} creation, applications can
-         * use deferred surfaces for SurfaceView and SurfaceTexture to avoid waiting for UI
-         * creation before setting up the camera. For {@link android.media.MediaRecorder} and
-         * {@link android.media.MediaCodec} uses, applications can use {@code ImageReader} with
-         * {@link android.hardware.HardwareBuffer#USAGE_VIDEO_ENCODE}. The lightweight nature of
-         * {@code ImageReader} helps minimize the latency cost.
-         * </ul>
-         *
-         * @return {@code true} if the given session configuration is supported by the camera
-         * device, {@code false} otherwise.
-         *
-         * @throws CameraAccessException if the camera device is no longer connected or has
-         * encountered a fatal error
-         * @throws IllegalArgumentException if the session configuration is invalid
-         *
-         * @see CameraCharacteristics#INFO_SESSION_CONFIGURATION_QUERY_VERSION
-         * @see SessionConfiguration
-         * @see android.media.ImageReader
-         */
-        @FlaggedApi(Flags.FLAG_CAMERA_DEVICE_SETUP)
-        public abstract boolean isSessionConfigurationSupported(
-                @NonNull SessionConfiguration config) throws CameraAccessException;
-
-        /**
-         * <p>Get camera characteristics for a particular session configuration for this camera
-         * device</p>
-         *
-         * <p>The camera characteristics returned by this method are different from those returned
-         * from {@link CameraManager#getCameraCharacteristics}. The characteristics returned here
-         * reflect device capabilities more accurately if the device were to be configured with
-         * {@code sessionConfig}. The keys that may get updated are listed in
-         * {@link CameraCharacteristics#getAvailableSessionCharacteristicsKeys}.</p>
-         *
-         * <p>Other than that, the characteristics returned here can be used in the same way as
-         * those returned from {@link CameraManager#getCameraCharacteristics}.</p>
-         *
-         * @param sessionConfig The session configuration for which characteristics are fetched.
-         * @return CameraCharacteristics specific to a given session configuration.
-         *
-         * @throws IllegalArgumentException      if the session configuration is invalid
-         * @throws CameraAccessException         if the camera device is no longer connected or has
-         *                                       encountered a fatal error
-         *
-         * @see CameraCharacteristics#getAvailableSessionCharacteristicsKeys
-         */
-        @NonNull
-        @FlaggedApi(Flags.FLAG_CAMERA_DEVICE_SETUP)
-        public abstract CameraCharacteristics getSessionCharacteristics(
-                @NonNull SessionConfiguration sessionConfig) throws CameraAccessException;
-
-        /**
-         * Utility function to forward the call to
-         * {@link CameraManager#openCamera(String, Executor, StateCallback)}. This function simply
-         * calls {@code CameraManager.openCamera} for the cameraId for which this class was
-         * constructed. All semantics are consistent with {@code CameraManager.openCamera}.
-         *
-         * @param executor The executor which will be used when invoking the callback.
-         * @param callback The callback which is invoked once the camera is opened
-         *
-         * @throws CameraAccessException if the camera is disabled by device policy,
-         * has been disconnected, or is being used by a higher-priority camera API client.
-         *
-         * @throws IllegalArgumentException if cameraId, the callback or the executor was null,
-         * or the cameraId does not match any currently or previously available
-         * camera device.
-         *
-         * @throws SecurityException if the application does not have permission to
-         * access the camera
-         *
-         * @see CameraManager#openCamera(String, Executor, StateCallback)
-         */
-        @FlaggedApi(Flags.FLAG_CAMERA_DEVICE_SETUP)
-        @RequiresPermission(android.Manifest.permission.CAMERA)
-        public abstract void openCamera(@NonNull @CallbackExecutor Executor executor,
-                @NonNull StateCallback callback) throws CameraAccessException;
-
-        /**
-         * Get the ID of this camera device.
-         *
-         * <p>This matches the ID given to {@link CameraManager#getCameraDeviceSetup} to instantiate
-         * this object.</p>
-         *
-         * @return the ID for this camera device
-         *
-         * @see CameraManager#getCameraIdList
-         */
-        @NonNull
-        @FlaggedApi(Flags.FLAG_CAMERA_DEVICE_SETUP)
-        public abstract String getId();
-
-        /**
-         * To be implemented by camera2 classes only.
-         * @hide
-         */
-        public CameraDeviceSetup() {}
     }
 
     /**

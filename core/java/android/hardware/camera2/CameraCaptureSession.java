@@ -661,7 +661,7 @@ public abstract class CameraCaptureSession implements AutoCloseable {
      *
      * <p>Repeating burst requests are a simple way for an application to
      * maintain a preview or other continuous stream of frames where each
-     * request is different in a predictable way, without having to continually
+     * request is different in a predicatable way, without having to continually
      * submit requests through {@link #captureBurst}.</p>
      *
      * <p>To stop the repeating capture, call {@link #stopRepeating}. Any
@@ -902,7 +902,7 @@ public abstract class CameraCaptureSession implements AutoCloseable {
      * {@link CameraMetadata#REQUEST_AVAILABLE_CAPABILITIES_OFFLINE_PROCESSING OFFLINE_PROCESSING}
      * capability in {@link CameraCharacteristics#REQUEST_AVAILABLE_CAPABILITIES}. When this method
      * is supported, applications can use it to improve the latency of closing camera or recreating
-     * capture session without losing the in progress capture request outputs.</p>
+     * capture session without losing the in progresss capture request outputs.</p>
      *
      * <p>Offline processing mode and the corresponding {@link CameraOfflineSession} differ from
      * a regular online camera capture session in several ways. Successful offline switches will
@@ -1001,7 +1001,7 @@ public abstract class CameraCaptureSession implements AutoCloseable {
      *
      * <p>Note that for common usage scenarios like creating a new session or closing the camera
      * device, it is faster to call respective APIs directly (see below for more details) without
-     * calling into this method. This API is only useful when application wants to unconfigure the
+     * calling into this method. This API is only useful when application wants to uncofigure the
      * camera but keep the device open for later use.</p>
      *
      * <p>Creating a new capture session with {@link CameraDevice#createCaptureSession}
@@ -1229,58 +1229,6 @@ public abstract class CameraCaptureSession implements AutoCloseable {
          * @see android.media.MediaActionSound
          */
         public void onCaptureStarted(@NonNull CameraCaptureSession session,
-                @NonNull CaptureRequest request, long timestamp, long frameNumber) {
-            // default empty implementation
-        }
-
-        /**
-         * This method is called when the camera device has started reading out the output
-         * image for the request, at the beginning of the sensor image readout.
-         *
-         * <p>For a capture request, this callback is invoked right after
-         * {@link #onCaptureStarted}. Unlike {@link #onCaptureStarted}, instead of passing
-         * a timestamp of start of exposure, this callback passes a timestamp of start of
-         * camera data readout. This is useful because for a camera running at fixed frame
-         * rate, the start of readout is at fixed interval, which is not necessarily true for
-         * the start of exposure, particularly when autoexposure is changing exposure duration
-         * between frames.</p>
-         *
-         * <p>The timestamps match the timestamps of the output surfaces with readout timestamp
-         * enabled (via {@link OutputConfiguration#setReadoutTimestampEnabled}) if:</p>
-         * <ul>
-         * <li> Timestamp base is {@link OutputConfiguration#TIMESTAMP_BASE_DEFAULT} and the
-         * output
-         *   <ul>
-         *   <li> is not a SurfaceView surface, and </li>
-         *   <li> is not a MediaRecoder, MediaCodec, or ImageReader surface with {@link
-         *   android.hardware.HardwareBuffer#USAGE_VIDEO_ENCODE} usage flag or the device's {@link
-         *   CameraCharacteristics#SENSOR_INFO_TIMESTAMP_SOURCE} is {@code UNKNOWN}</li>
-         *   </ul>
-         * </li>
-         * <li> Timestamp base is {@link OutputConfiguration#TIMESTAMP_BASE_SENSOR},</li>
-         * <li> Timestamp base is {@link OutputConfiguration#TIMESTAMP_BASE_MONOTONIC} and the
-         *  device's {@link CameraCharacteristics#SENSOR_INFO_TIMESTAMP_SOURCE} is {@code
-         *  UNKNOWN},</li>
-         * <li> Timestamp base is {@link OutputConfiguration#TIMESTAMP_BASE_REALTIME} and the
-         *  device's {@link CameraCharacteristics#SENSOR_INFO_TIMESTAMP_SOURCE} is {@code REALTIME}
-         * </li>
-         * </ul>
-         * <p>Otherwise, the timestamps won't match the timestamp of the output surfaces. See
-         * the possible parameters for {@link OutputConfiguration#setTimestampBase} for details.</p>
-         *
-         * <p>This callback will be called only if {@link
-         * CameraCharacteristics#SENSOR_READOUT_TIMESTAMP} is
-         * {@link CameraMetadata#SENSOR_READOUT_TIMESTAMP_HARDWARE}, and it's called
-         * right after {@link #onCaptureStarted}.</p>
-         *
-         * @param session the session returned by {@link CameraDevice#createCaptureSession}
-         * @param request the request for the readout that just began
-         * @param timestamp the timestamp at start of readout for a regular request, or
-         *                  the timestamp at the input image's start of readout for a
-         *                  reprocess request, in nanoseconds.
-         * @param frameNumber the frame number for this capture
-         */
-        public void onReadoutStarted(@NonNull CameraCaptureSession session,
                 @NonNull CaptureRequest request, long timestamp, long frameNumber) {
             // default empty implementation
         }

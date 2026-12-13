@@ -30,6 +30,7 @@ import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraDevice;
 import android.hardware.camera2.CameraExtensionCharacteristics;
 import android.hardware.camera2.CameraExtensionSession;
+import android.hardware.camera2.CameraManager;
 import android.hardware.camera2.CaptureFailure;
 import android.hardware.camera2.CaptureRequest;
 import android.hardware.camera2.CaptureResult;
@@ -48,7 +49,6 @@ import android.hardware.camera2.params.DynamicRangeProfiles;
 import android.hardware.camera2.params.ExtensionSessionConfiguration;
 import android.hardware.camera2.params.OutputConfiguration;
 import android.hardware.camera2.params.SessionConfiguration;
-import android.hardware.camera2.utils.ExtensionSessionStatsAggregator;
 import android.hardware.camera2.utils.SurfaceUtils;
 import android.media.Image;
 import android.media.ImageReader;
@@ -90,7 +90,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
     private final int mSessionId;
     private final Set<CaptureRequest.Key> mSupportedRequestKeys;
     private final Set<CaptureResult.Key> mSupportedResultKeys;
-    private final ExtensionSessionStatsAggregator mStatsAggregator;
     private IBinder mToken = null;
     private boolean mCaptureResultsSupported;
 
@@ -118,7 +117,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
     // In case the client doesn't explicitly enable repeating requests, the framework
     // will do so internally.
     private boolean mInternalRepeatingRequestEnabled = true;
-    private int mExtensionType;
 
     private final Context mContext;
 
@@ -135,19 +133,19 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
     @RequiresPermission(android.Manifest.permission.CAMERA)
     public static CameraExtensionSessionImpl createCameraExtensionSession(
             @NonNull android.hardware.camera2.impl.CameraDeviceImpl cameraDevice,
-            @NonNull Map<String, CameraCharacteristics> characteristicsMap,
             @NonNull Context ctx,
             @NonNull ExtensionSessionConfiguration config,
             int sessionId,
             @NonNull IBinder token)
             throws CameraAccessException, RemoteException {
         String cameraId = cameraDevice.getId();
+        CameraManager manager = ctx.getSystemService(CameraManager.class);
+        CameraCharacteristics chars = manager.getCameraCharacteristics(cameraId);
         CameraExtensionCharacteristics extensionChars = new CameraExtensionCharacteristics(ctx,
-                cameraId, characteristicsMap);
+                cameraId, chars);
 
         if (!CameraExtensionCharacteristics.isExtensionSupported(cameraDevice.getId(),
-                config.getExtension(),
-                CameraExtensionUtils.getCharacteristicsMapNative(characteristicsMap))) {
+                config.getExtension(), chars)) {
             throw new UnsupportedOperationException("Unsupported extension type: " +
                     config.getExtension());
         }
@@ -224,12 +222,12 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
             }
         }
 
-        extenders.first.init(cameraId, characteristicsMap.get(cameraId).getNativeMetadata());
+        extenders.first.init(cameraId, chars.getNativeMetadata());
         extenders.first.onInit(token, cameraId,
-                characteristicsMap.get(cameraId).getNativeMetadata());
-        extenders.second.init(cameraId, characteristicsMap.get(cameraId).getNativeMetadata());
+                chars.getNativeMetadata());
+        extenders.second.init(cameraId, chars.getNativeMetadata());
         extenders.second.onInit(token, cameraId,
-                characteristicsMap.get(cameraId).getNativeMetadata());
+                chars.getNativeMetadata());
 
         CameraExtensionSessionImpl session = new CameraExtensionSessionImpl(
                 ctx,
@@ -245,11 +243,7 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
                 sessionId,
                 token,
                 extensionChars.getAvailableCaptureRequestKeys(config.getExtension()),
-                extensionChars.getAvailableCaptureResultKeys(config.getExtension()),
-                config.getExtension());
-
-        session.mStatsAggregator.setClientName(ctx.getOpPackageName());
-        session.mStatsAggregator.setExtensionType(config.getExtension());
+                extensionChars.getAvailableCaptureResultKeys(config.getExtension()));
 
         session.initialize();
 
@@ -268,8 +262,7 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
             int sessionId,
             @NonNull IBinder token,
             @NonNull Set<CaptureRequest.Key> requestKeys,
-            @Nullable Set<CaptureResult.Key> resultKeys,
-            int extension) {
+            @Nullable Set<CaptureResult.Key> resultKeys) {
         mContext = ctx;
         mImageExtender = imageExtender;
         mPreviewExtender = previewExtender;
@@ -292,10 +285,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
         mSupportedResultKeys = resultKeys;
         mCaptureResultsSupported = !resultKeys.isEmpty();
         mInterfaceLock = cameraDevice.mInterfaceLock;
-        mExtensionType = extension;
-
-        mStatsAggregator = new ExtensionSessionStatsAggregator(mCameraDevice.getId(),
-                /*isAdvanced=*/false);
     }
 
     private void initializeRepeatingRequestPipeline() throws RemoteException {
@@ -361,7 +350,7 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
             mCameraRepeatingSurface = mRepeatingRequestImageReader.getSurface();
         }
         mRepeatingRequestImageCallback = new CameraOutputImageCallback(
-                mRepeatingRequestImageReader, true /*pruneOlderBuffers*/);
+                mRepeatingRequestImageReader);
         mRepeatingRequestImageReader
                 .setOnImageAvailableListener(mRepeatingRequestImageCallback, mHandler);
     }
@@ -402,8 +391,7 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
                         CameraExtensionCharacteristics.PROCESSING_INPUT_FORMAT);
             }
 
-            mBurstCaptureImageCallback = new CameraOutputImageCallback(mBurstCaptureImageReader,
-                    false /*pruneOlderBuffers*/);
+            mBurstCaptureImageCallback = new CameraOutputImageCallback(mBurstCaptureImageReader);
             mBurstCaptureImageReader.setOnImageAvailableListener(mBurstCaptureImageCallback,
                     mHandler);
             mCameraBurstSurface = mBurstCaptureImageReader.getSurface();
@@ -499,7 +487,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
         // The extension processing logic needs to be able to match images to capture results via
         // image and result timestamps.
         previewOutput.setTimestampBase(OutputConfiguration.TIMESTAMP_BASE_SENSOR);
-        previewOutput.setReadoutTimestampEnabled(false);
         outputList.add(previewOutput);
         CaptureStageImpl previewSessionParams = mPreviewExtender.onPresetSession();
         if (previewSessionParams != null) {
@@ -508,7 +495,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
         initializeBurstCapturePipeline();
         OutputConfiguration captureOutput = new OutputConfiguration(mCameraBurstSurface);
         captureOutput.setTimestampBase(OutputConfiguration.TIMESTAMP_BASE_SENSOR);
-        captureOutput.setReadoutTimestampEnabled(false);
         outputList.add(captureOutput);
         CaptureStageImpl stillCaptureSessionParams = mImageExtender.onPresetSession();
         if (stillCaptureSessionParams != null) {
@@ -816,23 +802,7 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
                 }
 
                 mSessionClosed = true;
-                mStatsAggregator.commit(/*isFinal*/true); // Commit stats before closing session
                 mCaptureSession.close();
-            }
-        }
-    }
-
-    /**
-     * Called by {@link CameraDeviceImpl} right before the capture session is closed, and before it
-     * calls {@link #release}
-     *
-     * @hide
-     */
-    public void commitStats() {
-        synchronized (mInterfaceLock) {
-            if (mInitialized) {
-                // Only commit stats if a capture session was initialized
-                mStatsAggregator.commit(/*isFinal*/true);
             }
         }
     }
@@ -885,9 +855,9 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
             if (mToken != null) {
                 if (mInitialized || (mCaptureSession != null)) {
                     notifyClose = true;
-                    CameraExtensionCharacteristics.releaseSession(mExtensionType);
+                    CameraExtensionCharacteristics.releaseSession();
                 }
-                CameraExtensionCharacteristics.unregisterClient(mContext, mToken, mExtensionType);
+                CameraExtensionCharacteristics.unregisterClient(mContext, mToken);
             }
             mInitialized = false;
             mToken = null;
@@ -1000,12 +970,9 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
         public void onConfigured(@NonNull CameraCaptureSession session) {
             synchronized (mInterfaceLock) {
                 mCaptureSession = session;
-                // Commit basic stats as soon as the capture session is created
-                mStatsAggregator.commit(/*isFinal*/false);
                 try {
                     finishPipelineInitialization();
-                    CameraExtensionCharacteristics.initializeSession(
-                            mInitializeHandler, mExtensionType);
+                    CameraExtensionCharacteristics.initializeSession(mInitializeHandler);
                 } catch (RemoteException e) {
                     Log.e(TAG, "Failed to initialize session! Extension service does"
                             + " not respond!");
@@ -1112,9 +1079,7 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
                 }
 
                 for (Pair<Image, TotalCaptureResult> captureStage : mCaptureStageMap.values()) {
-                    if (captureStage.first != null) {
-                        captureStage.first.close();
-                    }
+                    captureStage.first.close();
                 }
                 mCaptureStageMap.clear();
             }
@@ -1215,7 +1180,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
                 if (mImageProcessor != null) {
                     if (mCapturePendingMap.indexOfKey(timestamp) >= 0) {
                         Image img = mCapturePendingMap.get(timestamp).first;
-                        mCapturePendingMap.remove(timestamp);
                         mCaptureStageMap.put(stageId, new Pair<>(img, result));
                         checkAndFireBurstProcessing();
                     } else {
@@ -1312,7 +1276,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
                 reader.detachImage(img);
                 if (mCapturePendingMap.indexOfKey(timestamp) >= 0) {
                     Integer stageId = mCapturePendingMap.get(timestamp).second;
-                    mCapturePendingMap.remove(timestamp);
                     Pair<Image, TotalCaptureResult> captureStage =
                             mCaptureStageMap.get(stageId);
                     if (captureStage != null) {
@@ -1412,11 +1375,9 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
         private HashMap<Long, Pair<Image, OnImageAvailableListener>> mImageListenerMap =
                 new HashMap<>();
         private boolean mOutOfBuffers = false;
-        private final boolean mPruneOlderBuffers;
 
-        CameraOutputImageCallback(ImageReader imageReader, boolean pruneOlderBuffers) {
+        CameraOutputImageCallback(ImageReader imageReader) {
             mImageReader = imageReader;
-            mPruneOlderBuffers = pruneOlderBuffers;
         }
 
         @Override
@@ -1459,10 +1420,6 @@ public final class CameraExtensionSessionImpl extends CameraExtensionSession {
                 ArrayList<Long> removedTs = new ArrayList<>();
                 for (long ts : timestamps) {
                     if (ts < timestamp) {
-                        if (!mPruneOlderBuffers) {
-                            Log.w(TAG, "Unexpected older image with ts: " + ts);
-                            continue;
-                        }
                         Log.e(TAG, "Dropped image with ts: " + ts);
                         Pair<Image, OnImageAvailableListener> entry = mImageListenerMap.get(ts);
                         if (entry.second != null) {
