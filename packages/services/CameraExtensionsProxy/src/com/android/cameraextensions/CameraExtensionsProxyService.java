@@ -964,6 +964,11 @@ public class CameraExtensionsProxyService extends Service {
         }
 
         @Override
+        public void onCaptureFailed(int captureSequenceId, int reason) {
+            onCaptureFailed(captureSequenceId);
+        }
+
+        @Override
         public void onCaptureFailed(int captureSequenceId) {
             if (mCaptureCallback != null) {
                 try {
@@ -1447,6 +1452,12 @@ public class CameraExtensionsProxyService extends Service {
         @Override
         public Size getSize() {
             return mSize;
+        }
+
+        @Override
+        public long getUsage() {
+            // OutputSurface has no usage field with the restored HALv1 camera2
+            return 0;
         }
 
         @Override
