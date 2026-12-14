@@ -1461,6 +1461,12 @@ public class CameraExtensionsProxyService extends Service {
         }
 
         @Override
+        public int getDataspace() {
+            // Not provided by the restored HALv1 camera2
+            return 0;
+        }
+
+        @Override
         public int getImageFormat() {
             return mImageFormat;
         }
